@@ -3,182 +3,157 @@
 // @match        https://app.reptyle.com/movies/*
 // @grant        GM_xmlhttpRequest
 // @grant        nsafeWindow
-// @version     1.0.1
+// @version     1.1.0
 // @license     MIT
 // @namespace https://greasyfork.org/users/984905
-// @require http://media.lan/scripts/ScriptReq/Additional.js?916190
+// @require http://media.lan/scripts/ScriptReq/Additional.js?217362
 // @description 4/28/2026, 6:34:22 AM
 // ==/UserScript==
 
 
-; (function () {
+; (function ()
+{
 
 
-  var MarkerGrabberBtn = document.createElement('button')
-  var spanm = document.createElement('span')
-  spanm.innerText = 'Get Video Markers'
-  spanm.className = 'Button'
-  spanm.style.height = '40px'
-  spanm.style.fontSize = '16px'
-  MarkerGrabberBtn.appendChild(spanm)
+  waitForElement('.watch-button', el =>
+  {
 
-  waitForElement('.watch-button', el => {
+    var antItemElement = el.parentNode;
+    var newButton = antItemElement.cloneNode(true)
 
-    clickFunction = getInfoPlusActionTag
+    var watchBtn = newButton.querySelector(".watch-button")
+    watchBtn.setAttribute("onclick", 'getVideoInfo()')
 
-    console.log(el.parentNode)
+    var spans = newButton.querySelectorAll("span")
+    spans[1].textContent = "Get Json Info"
 
-    // lastChild = el.lastChild
-    //  if(lastChild.classList.contains(
-    //       'VideoJSPlayer-DownloadOptionSubTitle-Link'
-    //     ) === true
-    //   ) {
-    //         clickFunction = getInfoPlusSubtitle
-    //   }
-
-    // children = el.childNodes
-    // children.forEach(child => {
-    //   if (
-    //     child.classList.contains(
-    //       'VideoJSPlayer-DownloadOptions-Title-BorderBox'
-    //     ) === true
-    //   ) {
-    //     return
-    //   }
-    //   if (
-    //     child.classList.contains(
-    //       'VideoJSPlayer-DownloadOptionSubTitle-Link'
-    //     ) === true
-    //   ) {
-    //     return
-    //   }
-    //   child.onclick = clickFunction;
-    // })
-  })
-
-  waitForElement('.VideoJSPlayer-DownloadOptionSubTitle-Link', el => {
-
-    el.onclick = getSubtitle
-  })
-  // Example usage:
-  waitForElement('.ScenePlayerHeaderPlus-ActionTagsButtonToggleWrapper', el => {
-
-    btn = document.getElementById('InfoButton')
-    btn.remove()
-    MarkerGrabberBtn.onclick = getInfoPlusActionTag
-    spanm.innerText = 'Get Video Markers'
-    var mBtnParent = el.parentElement
-    mBtnParent.appendChild(MarkerGrabberBtn)
+    var btnGroup = antItemElement.parentNode
+    btnGroup.appendChild(newButton)
+    console.log(btnGroup)
 
   })
 
 
-  waitForElement('.ScenePlayerHeaderPlus-ChannelName-Link', el => {
-    t = document.querySelector(
-      '.ScenePlayerHeaderPlus-ActionTagsButtonToggleWrapper'
-    )
-    if (t === null) {
-      MarkerGrabberBtn.onclick = getVideoInfo
-      spanm.innerText = 'Get Video Info'
-      MarkerGrabberBtn.id = 'InfoButton'
-      var BtnParent = el.parentElement
-      BtnParent.appendChild(MarkerGrabberBtn)
-    }
-  })
-
-  function getSubtitle() {
-    var downloadEl = document.getElementsByClassName(
-      'VideoJSPlayer-DownloadOptionSubTitle-Link'
-    )
-    // console.log("SubtitleDL => ", downloadEl);
-
-
-    href = downloadEl[0].href
-    downloadEl[0].href = '#'
-    var titleElement = document.getElementsByClassName(
-      'ScenePlayerHeaderPlus-SceneTitle-Title'
-    )
-    title = titleElement[0].innerText
-    subtitle = {
-      VideoName: title,
-      Subtitle: href
-    }
-    data = {
-      action: 'saveAdulttimeSubtitle',
-      class: 'WebHelper',
-      text: JSON.stringify(subtitle)
-    }
-    saveToLocalServer('process.php', data, 'Saved Subtitles')
-  }
-
-  function getInfoPlusSubtitle() {
-    getVideoInfo(true)
-    getSubtitle()
-  }
-
-  function getInfoPlusActionTag() {
-    getVideoInfo(true)
+  function getInfoPlusActionTag()
+  {
+    getVideoInfo(false)
   }
   // Ensure script runs only after DOM is ready
-  function getVideoInfo(actionTags = false) {
+  function getVideoInfo()
+  {
     // Example: Change background color
     let people = []
     let markers = []
     let genreList = []
     let actorList = []
-    studioName = ''
-    var StudioEl = document.querySelector(
-      '.ScenePlayerHeaderPlus-ChannelName-Link'
-    )
-    studioName = StudioEl.title
-    var titleElement = document.getElementsByClassName(
-      'ScenePlayerHeaderPlus-SceneTitle-Title'
-    )
-    title = titleElement[0].innerText
-    pro = document.getElementsByClassName('vjs-progress-holder')
-    Lentext = pro[0].getAttribute('aria-valuetext')
-    lenSplit = Lentext.split(' of ')
-    Videolength = lenSplit[1]
-    d = document.querySelectorAll('.ActorImage-BackgroundBox')
-    for (var i = 0; i < d.length; i++) {
-      var parent = d[i].parentElement
-      actor = parent.innerText
-      actorList.push(actor)
+
+    var tagContainer = document.querySelector(".movie-details-desktop-container")
+    console.log(tagContainer)
+    if (tagContainer === null)
+    {
+      moreBtn = document.querySelector('[data-tooltip="More"]')
+      moreBtn.click()
     }
-    g = document.querySelectorAll('.ButtonList-Button')
-    for (var i = 0; i < g.length; i++) {
+
+
+    var playerEl = document.querySelector(".video-player")
+    pcs = playerEl.poster.split('/')
+    len = pcs.length
+    i = len - 3
+
+    startFilename = pcs[i]
+    var studioEl = document.querySelector(".series-logo")
+    studioName = studioEl.getElementsByTagName("img")[0].alt
+    console.log(studioName)
+
+
+    videofilename = studioName.toLowerCase() + '_' + startFilename+'_';
+
+    console.log(videofilename)
+    var titleElement = document.querySelector("head > title")
+    title = titleElement.innerText
+    console.log(title)
+
+
+    var castElement = document.querySelector(".movie-bg-player-model-container")
+    var actorEls = castElement.querySelectorAll('[style^="margin-right"]')
+    for (var i = 0; i < actorEls.length; i++)
+    {
+      var actor = actorEls[i].innerText
+
+      actorList.push(actor.trim())
+    }
+
+
+
+
+    tagel = document.querySelector(".tag-wrapper")
+    g = tagel.querySelectorAll('span')
+    for (var i = 0; i < g.length; i++)
+    {
       genre = g[i].innerText
       genreList.push(genre)
     }
-    var VideoList = document.querySelectorAll('.vjs-marker')
-    if (VideoList !== null) {
-      for (var i = 0; i < VideoList.length; i++) {
-        markerName = VideoList[i].getAttribute('data-tip')
-        position = VideoList[i].getAttribute('position')
-        markers.push({
-          Marker: markerName,
-          Position: position
-        })
-      }
+
+
+    // pro = document.getElementsByClassName('vjs-progress-holder')
+    // Lentext = pro[0].getAttribute('aria-valuetext')
+    // lenSplit = Lentext.split(' of ')
+    // Videolength = lenSplit[1]
+    // d = document.querySelectorAll('.ActorImage-BackgroundBox')
+    // for (var i = 0; i < d.length; i++) {
+    //   var parent = d[i].parentElement
+    //   actor = parent.innerText
+    //   actorList.push(actor)
+    // }
+
+
+
+    // var VideoList = document.querySelectorAll('.vjs-marker')
+    // if (VideoList !== null) {
+    //   for (var i = 0; i < VideoList.length; i++) {
+    //     markerName = VideoList[i].getAttribute('data-tip')
+    //     position = VideoList[i].getAttribute('position')
+    //     markers.push({
+    //       Marker: markerName,
+    //       Position: position
+    //     })
+    //   }
+    // }
+
+    if (studioName == "PervMom")
+    {
+      studioName = "Perv Mom"
     }
+      if (studioName == "BadMilfs")
+    {
+      studioName = "Bad Milfs"
+    }
+
     people = {
+      Network: 'Team Skeet',
       VideoName: title,
-      VideoLen: Videolength,
+      // VideoLen: Videolength,
       Studio: studioName,
-      Markers: markers,
+      // Markers: markers,
       Genre: genreList,
-      Actors: actorList
+      Actors: actorList,
+      video_file: videofilename
+
     }
     data = {
       action: 'saveJson',
       class: 'WebHelper',
-      site: 'adulttime',
+      site: 'reptyle',
       text: JSON.stringify(people)
     }
+    console.log(people)
+    console.log(data)
     saveToLocalServer('process.php', data, 'Saved Markers')
   }
 
-  function removeMarkerButton() {
+  function removeMarkerButton()
+  {
     b = document.getElementById('MarkerButton')
   }
   // function saveToText(Formdata, action) {
@@ -202,6 +177,6 @@
   //   })
   //   showToast(toastText, 3000, b)
   // }
-  // unsafeWindow.getVideoLinks = getVideoLinks
+  unsafeWindow.getVideoInfo = getVideoInfo
   // unsafeWindow.getVideoLinks = getSubtitle
 })()
