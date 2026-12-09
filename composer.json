@@ -1,0 +1,25 @@
+{
+        "name": "web/app",
+    "license": "MIT",
+    "description": "Web app for media files",
+     "autoload": {
+        "exclude-from-classmap": [],
+        "psr-4": {
+            "BrowserScripts\\": "src/App/",
+             "Bootstrap\\": "src/Extras/Bootstrap",
+            "Polyfony\\": "src/Extras/Polyfony/Polyfony"
+
+        },
+        "classmap": [
+            "src/App"
+        ]
+    },
+    "require": {
+          "php": ">=8.0",
+        "bsodergren/utm": "^2.4",
+        "bsodergren/utmtemplate": "^2.0",
+        "nette/utils": "^4.1",
+        "tracy/tracy": "^2.12",
+        "jbzoo/jbdump": "^1.5"
+    }
+}

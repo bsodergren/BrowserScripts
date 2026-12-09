@@ -1,0 +1,104 @@
+// ==UserScript==
+// @name        Bsodergren Meta Library
+// @version     1.3.3
+// @grant       GM_xmlhttpRequest
+// @grant       nsafeWindow
+// @grant        GM_addStyle
+// @author      Bjorn
+// @run-at       document-end
+// @license     MIT
+// @namespace   https://greasyfork.org/users/984905
+// ==/UserScript==
+
+class VideoMetaData
+{
+    constructor()
+    {
+        this.people = []
+        this.markers = []
+        this.genreList = []
+        this.actorList = []
+        this.studioName = ''
+        this.title = ''
+        this.video_file = ''
+    }
+
+    timeToSeconds(timeString)
+    {
+         if(timeString.split(":").length == 1){
+            timeString = "0:" + timeString;
+        }
+        if(timeString.split(":").length == 2){
+            timeString = "0:" + timeString;
+        }
+        const [hours, minutes, seconds] = timeString.split(':').map(Number);
+        return hours * 3600 + minutes * 60 + seconds;
+    }
+
+    getVideoTitle() { }
+    getVideoActors() { }
+    getVideoFile() { }
+    getVideoGenreList() { }
+    getActionTags() { }
+
+    getVideoDetails()
+    {
+        this.getVideoActors()
+        this.getVideoFile()
+        this.getVideoTitle()
+        this.getVideoGenreList()
+
+        this.people = {
+            VideoName: this.title,
+            Genre: this.genreList,
+            Actors: this.actorList,
+            video_file: this.video_file
+
+        }
+    }
+
+    getJsonData()
+    {
+        return JSON.stringify(this.people)
+    }
+
+    getBefore(str, delimiter)
+    {
+        if (
+            typeof str !== 'string' ||
+            typeof delimiter !== 'string' ||
+            delimiter.length === 0
+        )
+        {
+            throw new Error(
+                'Invalid input: both arguments must be non-empty strings.'
+            )
+        }
+
+        const index = str.indexOf(delimiter)
+        return index === -1 ? str : str.substring(0, index)
+    }
+
+    sendToServer()
+    {
+        if (this.people.length == 0)
+        {
+            this.getVideoDetails()
+        }
+
+        var hostname = window.location.host
+        var pcs = hostname.split(".")
+        var sitename = pcs[pcs.length - 2]
+
+
+        var data = {
+            action: "saveJson",
+            class: "WebHelper",
+            site: sitename,
+            text: this.getJsonData()
+        };
+        saveToLocalServer("process.php", data, "Saved Markers");
+    }
+
+
+}

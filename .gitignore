@@ -1,0 +1,38 @@
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+###< symfony/framework-bundle ###
+*/app/*
+/.env
+.idea/**
+.idea/modules.xml
+.idea/php.xml
+.idea/plextags.iml
+.idea/vcs.xml
+.idea/.gitignore
+bin/list.php
+.env
+app/Component/Filesystem/.php-cs-fixer.cache
+composer.lock
+composer.lock
+
+config.ini
+composer.lock
+app/Commands/mfiles.sh
+vendor
+.env-server
+db/*
+package-lock.json
+mediaphdb_tracefile.txt
+.php-cs-fixer.cache
+bin/*.log
+
+###> friendsofphp/php-cs-fixer ###
+/.php-cs-fixer.cache
+###< friendsofphp/php-cs-fixer ###
+app/Commands/Test/HelperCmd/output/*
+config/data/adulttimeJson.txt
