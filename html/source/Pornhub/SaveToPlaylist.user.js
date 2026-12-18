@@ -6,11 +6,11 @@
 // @match        https://*.pornhubpremium.com/*
 // @match        https://*.pornhubpremium.org/*
 // @grant       GM_xmlhttpRequest
-// @version     1.5.0
+// @version     1.5.3
 // @author      Bjorn
 // @run-at       document-end
 // @description 4/28/2026, 6:34:22 AM
-// @require http://media.lan/scripts/source/ScriptReq/Additional.js?225633
+// @require http://media.lan/scripts/source/ScriptReq/Additional.js?814563
 // ==/UserScript==
 
 ; (function ()
@@ -135,7 +135,11 @@
   }
   function saveLink(url)
   {
-    playlistFile = 'PhClicked.txxt'
+
+const today = new Date();
+const formattedDate = today.toLocaleDateString('en-US');
+
+    playlistFile = 'PhClicked_'+formattedDate.replaceAll('/','-')+'.txt';
 
     if (window.location.hostname == 'www.pornhubpremium.com')
     {
@@ -147,6 +151,6 @@
       action: 'addToPlaylist',
       text: url
     }
-    saveToLocalServer('pledit.php', data, 'Saved to playlist')
+    saveToLocalServer('pledit.php', data, 'Saved to playlist ' +  playlistFile)
   }
 })()
