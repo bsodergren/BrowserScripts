@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        Bsodergren Meta Library
-// @version     1.3.3
+// @version     1.4.7
 // @grant       GM_xmlhttpRequest
 // @grant       nsafeWindow
 // @grant        GM_addStyle
@@ -10,29 +10,39 @@
 // @namespace   https://greasyfork.org/users/984905
 // ==/UserScript==
 
+
 class VideoMetaData
 {
     constructor()
     {
-        this.people = []
+        this.Metatags = {}
         this.markers = []
         this.genreList = []
         this.actorList = []
         this.studioName = ''
         this.title = ''
         this.video_file = ''
+        this.Metamap = new Map();
+
     }
 
     timeToSeconds(timeString)
     {
-         if(timeString.split(":").length == 1){
+        if (timeString.split(":").length == 1)
+        {
             timeString = "0:" + timeString;
         }
-        if(timeString.split(":").length == 2){
+        if (timeString.split(":").length == 2)
+        {
             timeString = "0:" + timeString;
         }
         const [hours, minutes, seconds] = timeString.split(':').map(Number);
         return hours * 3600 + minutes * 60 + seconds;
+    }
+
+    addMetatag(keyName, Value)
+    {
+        this.Metamap.set(keyName, Value);
     }
 
     getVideoTitle() { }
@@ -47,19 +57,25 @@ class VideoMetaData
         this.getVideoFile()
         this.getVideoTitle()
         this.getVideoGenreList()
+        // this.getActionTags()
 
-        this.people = {
-            VideoName: this.title,
-            Genre: this.genreList,
-            Actors: this.actorList,
-            video_file: this.video_file
+        this.Metamap.forEach((obj, key) => {
+            this.Metatags[key] = obj}
+        )
 
-        }
+        // this.people = {
+        //     VideoName: this.title,
+        //     Genre: this.genreList,
+        //     Actors: this.actorList,
+        //     video_file: this.video_file
+        // }
+
+
     }
 
-    getJsonData()
+    getJsonData(data)
     {
-        return JSON.stringify(this.people)
+        return JSON.stringify(data)
     }
 
     getBefore(str, delimiter)
@@ -81,7 +97,7 @@ class VideoMetaData
 
     sendToServer()
     {
-        if (this.people.length == 0)
+        if (this.Metamap.size == 0)
         {
             this.getVideoDetails()
         }
@@ -95,7 +111,7 @@ class VideoMetaData
             action: "saveJson",
             class: "WebHelper",
             site: sitename,
-            text: this.getJsonData()
+            text: this.getJsonData(this.Metatags)
         };
         saveToLocalServer("process.php", data, "Saved Markers");
     }

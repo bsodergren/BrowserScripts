@@ -6,9 +6,9 @@
 // @grant        nsafeWindow
 // @license     MIT
 // @namespace https://greasyfork.org/users/984905
-// @require http://media.lan/scripts/source/ScriptReq/VideoMetadata.js?741515
-// @require http://media.lan/scripts/source/ScriptReq/Additional.js?696068
-// @version     1.6.7
+// @require http://media.lan/scripts/source/ScriptReq/VideoMetadata.js?160583
+// @require http://media.lan/scripts/source/ScriptReq/Additional.js?616766
+// @version     1.6.8
 // @author      Bjorn
 // @description 5/14/2026, 8:26:35 AM
 // ==/UserScript==
@@ -137,7 +137,7 @@ class realitykings extends VideoMetaData
 
 		MetaData.people['VideoLen'] = MetaData.Videolength;
 		MetaData.people['Markers'] = MetaData.markers;
-			// console.log(MetaData.people )
+			console.log(MetaData.people )
 		MetaData.sendToServer();
 
 	}

@@ -5,19 +5,33 @@
 // @grant        nsafeWindow
 // @license     MIT
 // @namespace https://greasyfork.org/users/984905
-// @require http://media.lan/scripts/source/ScriptReq/VideoMetadata.js?823979
-// @require http://media.lan/scripts/source/ScriptReq/Additional.js?866313
-// @version     1.3.10
+// @require http://media.lan/scripts/source/ScriptReq/VideoMetadata.js?653513
+// @require http://media.lan/scripts/source/ScriptReq/Additional.js?287816
+// @version     1.6.2
 // @author      Bjorn
 // @description 5/14/2026, 8:26:35 AM
 // ==/UserScript==
 
 class brazzers extends VideoMetaData
 {
-	setup()
-	{
-		// this.videoPlaylist = document.querySelector('.title-zone')
-	}
+	// setup()
+	// this.videoPlaylist = document.querySelector('.title-zone')
+	// }
+ basename(filePath, ext) {
+    if (typeof filePath !== 'string') {
+        throw new TypeError('filePath must be a string');
+    }
+
+    // Extract last part after slash
+    let base = filePath.split(/[\\/]/).pop();
+
+    // Remove extension if provided
+    if (ext && base.endsWith(ext)) {
+        base = base.slice(0, -ext.length);
+    }
+
+    return base;
+}
 
 	getFormatedVideoTitle(str)
 	{
@@ -43,6 +57,7 @@ class brazzers extends VideoMetaData
 			{
 				var urlstr = el.content.split('/');
 				this.video_file = urlstr[urlstr.length - 1] + '_1080p.mp4';
+				this.addMetatag("video_file", this.video_file)
 				return true;
 			}
 		});
@@ -61,6 +76,8 @@ class brazzers extends VideoMetaData
 				{
 					this.genreList.push(cEl.innerHTML);
 				});
+				this.addMetatag("Genre", this.genreList)
+
 				return true;
 			}
 		});
@@ -83,10 +100,36 @@ class brazzers extends VideoMetaData
 			if (videoTitle == titletxt)
 			{
 				this.title = hel.innerHTML;
+				this.addMetatag("VideoName", this.title)
 				return true;
 			}
 		});
 	}
+	getActionTags()
+	{
+		var t = document.querySelectorAll(".sc-2t5ssm-2")
+		t.forEach((el) =>
+		{
+			var titleEl = el.querySelectorAll(".sc-2t5ssm-4")
+			// console.log(titleEl[0])
+			var tagTitle = titleEl[0].innerText
+			var timeNodes = el.querySelectorAll(".sc-2t5ssm-7")
+			timeNodes.forEach((tNode) =>
+			{
+				var timeCode = tNode.innerText;
+				this.markers.push({
+					Marker: tagTitle,
+					timeCode: this.timeToSeconds(timeCode)
+				})
+				// this.markers.push({[this.timeToSeconds(timeCode)]: tagTitle})
+			});
+		})
+
+		this.addMetatag("Markers", this.markers)
+
+	}
+
+
 
 	getVideoActors()
 	{
@@ -111,15 +154,30 @@ class brazzers extends VideoMetaData
 				{
 					this.actorList.push(m.title);
 				});
-
+				this.addMetatag("Actors", this.actorList)
 				return true;
 			}
 		});
+	}
+
+	getVideoLen()
+	{
+		this.VideoLen = '';
+		var displayLenEl = document.querySelector(".vjs-duration-display")
+		var videoLen = this.timeToSeconds(displayLenEl.innerText)
+		this.addMetatag("VideoLen", videoLen)
 	}
 }
 
 (function ()
 {
+
+		waitForElement('#lightboxOverlay', (el) =>
+	{
+		c = document.getElementById("popupCloseButton")
+		c.click()
+	});
+
 	waitForElement('div > a.active', (el) =>
 	{
 		var markerBtn = el.cloneNode(true);
@@ -130,9 +188,33 @@ class brazzers extends VideoMetaData
 		el.parentNode.appendChild(markerBtn);
 	});
 
+	waitForElement('div > a.active', (el) =>
+	{
+		var markerBtn = el.cloneNode(true);
+		markerBtn.classList.remove('active');
+		markerBtn.innerHTML = 'Get Video Filename';
+		markerBtn.removeAttribute('href');
+		markerBtn.onclick = getVideoFilename;
+		el.parentNode.appendChild(markerBtn);
+	});
+
+	function getVideoFilename()
+	{
+		vf = new brazzers();
+		vf.getVideoFile()
+		video_file = vf.basename(vf.video_file, '.mp4')
+		vf = null
+		showToast(video_file, 5000)
+
+	}
 	function getVideoInfo()
 	{
 		MetaData = new brazzers();
+		MetaData.getActionTags();
+		MetaData.getVideoLen()
+		MetaData.getVideoDetails()
+		// console.log(MetaData.getJsonData(MetaData.Metatags))
+		//
 		MetaData.sendToServer();
 
 	}
