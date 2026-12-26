@@ -5,9 +5,9 @@
 // @grant        nsafeWindow
 // @license     MIT
 // @namespace https://greasyfork.org/users/984905
-// @require http://media.lan/scripts/source/ScriptReq/VideoMetadata.js?653513
-// @require http://media.lan/scripts/source/ScriptReq/Additional.js?287816
-// @version     1.6.2
+// @require http://media.lan/scripts/source/ScriptReq/VideoMetadata.js?112076
+// @require http://media.lan/scripts/source/ScriptReq/Additional.js?644385
+// @version     1.6.4
 // @author      Bjorn
 // @description 5/14/2026, 8:26:35 AM
 // ==/UserScript==
@@ -17,21 +17,24 @@ class brazzers extends VideoMetaData
 	// setup()
 	// this.videoPlaylist = document.querySelector('.title-zone')
 	// }
- basename(filePath, ext) {
-    if (typeof filePath !== 'string') {
-        throw new TypeError('filePath must be a string');
-    }
+	basename(filePath, ext)
+	{
+		if (typeof filePath !== 'string')
+		{
+			throw new TypeError('filePath must be a string');
+		}
 
-    // Extract last part after slash
-    let base = filePath.split(/[\\/]/).pop();
+		// Extract last part after slash
+		let base = filePath.split(/[\\/]/).pop();
 
-    // Remove extension if provided
-    if (ext && base.endsWith(ext)) {
-        base = base.slice(0, -ext.length);
-    }
+		// Remove extension if provided
+		if (ext && base.endsWith(ext))
+		{
+			base = base.slice(0, -ext.length);
+		}
 
-    return base;
-}
+		return base;
+	}
 
 	getFormatedVideoTitle(str)
 	{
@@ -44,6 +47,7 @@ class brazzers extends VideoMetaData
 	{
 		var titletxt = str.replaceAll(' ', '-').toLowerCase();
 		titletxt = titletxt.replaceAll("'", '-');
+		titletxt = titletxt.replaceAll(":", '-');
 		titletxt = titletxt.replaceAll('-', '');
 		return titletxt;
 	}
@@ -172,7 +176,7 @@ class brazzers extends VideoMetaData
 (function ()
 {
 
-		waitForElement('#lightboxOverlay', (el) =>
+	waitForElement('#lightboxOverlay', (el) =>
 	{
 		c = document.getElementById("popupCloseButton")
 		c.click()

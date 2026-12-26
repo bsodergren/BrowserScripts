@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        Bsodergren Meta Library
-// @version     1.4.7
+// @version     1.4.8
 // @grant       GM_xmlhttpRequest
 // @grant       nsafeWindow
 // @grant        GM_addStyle
@@ -10,111 +10,92 @@
 // @namespace   https://greasyfork.org/users/984905
 // ==/UserScript==
 
+class VideoMetaData {
+  constructor () {
+    this.Metatags = {}
+    this.markers = []
+    this.genreList = []
+    this.actorList = []
+    this.studioName = ''
+    this.title = ''
+    this.video_file = ''
+    this.Metamap = new Map()
+  }
 
-class VideoMetaData
-{
-    constructor()
-    {
-        this.Metatags = {}
-        this.markers = []
-        this.genreList = []
-        this.actorList = []
-        this.studioName = ''
-        this.title = ''
-        this.video_file = ''
-        this.Metamap = new Map();
+  timeToSeconds (timeString) {
+    if (timeString.split(':').length == 1) {
+      timeString = '0:' + timeString
+    }
+    if (timeString.split(':').length == 2) {
+      timeString = '0:' + timeString
+    }
+    const [hours, minutes, seconds] = timeString.split(':').map(Number)
+    return hours * 3600 + minutes * 60 + seconds
+  }
 
+  addMetatag (keyName, Value) {
+    this.Metamap.set(keyName, Value)
+  }
+
+  getVideoTitle () {}
+  getVideoActors () {}
+  getVideoFile () {}
+  getVideoGenreList () {}
+  getActionTags () {}
+
+  getVideoDetails () {
+    this.getVideoActors()
+    this.getVideoFile()
+    this.getVideoTitle()
+    this.getVideoGenreList()
+    // this.getActionTags()
+
+    this.Metamap.forEach((obj, key) => {
+      this.Metatags[key] = obj
+    })
+
+    // this.people = {
+    //     VideoName: this.title,
+    //     Genre: this.genreList,
+    //     Actors: this.actorList,
+    //     video_file: this.video_file
+    // }
+  }
+
+  getJsonData (data) {
+    return JSON.stringify(data)
+  }
+
+  getBefore (str, delimiter) {
+    if (
+      typeof str !== 'string' ||
+      typeof delimiter !== 'string' ||
+      delimiter.length === 0
+    ) {
+      throw new Error(
+        'Invalid input: both arguments must be non-empty strings.'
+      )
     }
 
-    timeToSeconds(timeString)
-    {
-        if (timeString.split(":").length == 1)
-        {
-            timeString = "0:" + timeString;
-        }
-        if (timeString.split(":").length == 2)
-        {
-            timeString = "0:" + timeString;
-        }
-        const [hours, minutes, seconds] = timeString.split(':').map(Number);
-        return hours * 3600 + minutes * 60 + seconds;
+    const index = str.indexOf(delimiter)
+    return index === -1 ? str : str.substring(0, index)
+  }
+
+  sendToServer () {
+    if (this.Metamap.size == 0) {
+      this.getVideoDetails()
     }
 
-    addMetatag(keyName, Value)
-    {
-        this.Metamap.set(keyName, Value);
+    var hostname = window.location.host
+    var pcs = hostname.split('.')
+    var sitename = pcs[pcs.length - 2]
+
+    var data = {
+      action: 'saveJson',
+      class: 'WebHelper',
+      site: sitename,
+      text: this.getJsonData(this.Metatags)
     }
-
-    getVideoTitle() { }
-    getVideoActors() { }
-    getVideoFile() { }
-    getVideoGenreList() { }
-    getActionTags() { }
-
-    getVideoDetails()
-    {
-        this.getVideoActors()
-        this.getVideoFile()
-        this.getVideoTitle()
-        this.getVideoGenreList()
-        // this.getActionTags()
-
-        this.Metamap.forEach((obj, key) => {
-            this.Metatags[key] = obj}
-        )
-
-        // this.people = {
-        //     VideoName: this.title,
-        //     Genre: this.genreList,
-        //     Actors: this.actorList,
-        //     video_file: this.video_file
-        // }
-
-
-    }
-
-    getJsonData(data)
-    {
-        return JSON.stringify(data)
-    }
-
-    getBefore(str, delimiter)
-    {
-        if (
-            typeof str !== 'string' ||
-            typeof delimiter !== 'string' ||
-            delimiter.length === 0
-        )
-        {
-            throw new Error(
-                'Invalid input: both arguments must be non-empty strings.'
-            )
-        }
-
-        const index = str.indexOf(delimiter)
-        return index === -1 ? str : str.substring(0, index)
-    }
-
-    sendToServer()
-    {
-        if (this.Metamap.size == 0)
-        {
-            this.getVideoDetails()
-        }
-
-        var hostname = window.location.host
-        var pcs = hostname.split(".")
-        var sitename = pcs[pcs.length - 2]
-
-
-        var data = {
-            action: "saveJson",
-            class: "WebHelper",
-            site: sitename,
-            text: this.getJsonData(this.Metatags)
-        };
-        saveToLocalServer("process.php", data, "Saved Markers");
-    }
-
-
+    saveToLocalServer('process.php', data, 'Saved Markers')
+  }
 }
