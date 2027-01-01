@@ -6,39 +6,27 @@
 // @grant        nsafeWindow
 // @license     MIT
 // @namespace https://greasyfork.org/users/984905
-// @require http://media.lan/scripts/source/ScriptReq/VideoMetadata.js?160583
-// @require http://media.lan/scripts/source/ScriptReq/Additional.js?616766
-// @version     1.6.8
+// @require http://media.lan/scripts/source/ScriptReq/VideoMetadata.js?629047
+// @require http://media.lan/scripts/source/ScriptReq/Additional.js?476082
+// @version     1.7.5
 // @author      Bjorn
 // @description 5/14/2026, 8:26:35 AM
 // ==/UserScript==
 
 class realitykings extends VideoMetaData
 {
-	setup()
-	{
-		// this.videoPlaylist = document.querySelector('.title-zone')
-	}
 
-	getFormatedVideoTitle(str)
+	getVideoLen()
 	{
-		var videoTitle = str.toLowerCase();
-		videoTitle = videoTitle.replaceAll('-', '');
-		return this.getBefore(videoTitle, '_');
-	}
-
-	getSearchTitle(str)
-	{
-		var titletxt = str.replaceAll(' ', '-').toLowerCase();
-		titletxt = titletxt.replaceAll("'", '-');
-		titletxt = titletxt.replaceAll('-', '');
-		return titletxt;
+		// this.VideoLen = '';
+		var displayLenEl = document.querySelector(".vjs-duration-display")
+		var videoLen = this.timeToSeconds(displayLenEl.innerText)
+		// this.addMetatag("VideoLen", videoLen)
 	}
 
 	getVideoFile()
 	{
-		var lenEl = document.querySelector('.vjs-duration-display');
-		this.Videolength = lenEl.innerHTML;
+
 
 		var downloadList = document.querySelectorAll('head > meta');
 		downloadList.forEach((el) =>
@@ -47,6 +35,8 @@ class realitykings extends VideoMetaData
 			{
 				var urlstr = el.content.split('/');
 				this.video_file = urlstr[urlstr.length - 1] + '_1080p.mp4';
+					this.addMetatag("video_file", this.video_file)
+				return true;
 			}
 		});
 	}
@@ -59,12 +49,17 @@ class realitykings extends VideoMetaData
 			this.genreList.push(divEl.innerHTML);
 
 		});
+			this.addMetatag("Genre", this.genreList)
+
+				return true;
 	}
 
 	getVideoTitle()
 	{
 		var hElement = document.querySelector('.sc-1b6bgon-3');
 		this.title = hElement.innerHTML;
+			this.addMetatag("VideoName", this.title)
+				return true;
 
 	}
 
@@ -79,28 +74,32 @@ class realitykings extends VideoMetaData
 			// console.log(videoTitle + ' = ' + titletxt);
 
 		});
+
+			this.addMetatag("Actors", this.actorList)
+				return true;
+
 	}
 
-	getActionTags()
-	{
-		var t = document.querySelectorAll(".sc-2t5ssm-2")
-		t.forEach((el) =>
-		{
-			var titleEl = el.querySelectorAll(".sc-2t5ssm-4")
-			// console.log(titleEl[0])
-			var tagTitle = titleEl[0].innerText
-			var timeNodes = el.querySelectorAll(".sc-2t5ssm-7")
-			timeNodes.forEach((tNode) =>
-			{
-				var timeCode = tNode.innerText;
-				this.markers.push({
-					Marker: tagTitle,
-					timeCode: this.timeToSeconds(timeCode)
-				})
-				// this.markers.push({[this.timeToSeconds(timeCode)]: tagTitle})
-			});
-		})
-	}
+	// getActionTags()
+	// {
+	// 	var t = document.querySelectorAll(".sc-2t5ssm-2")
+	// 	t.forEach((el) =>
+	// 	{
+	// 		var titleEl = el.querySelectorAll(".sc-2t5ssm-4")
+	// 		// console.log(titleEl[0])
+	// 		var tagTitle = titleEl[0].innerText
+	// 		var timeNodes = el.querySelectorAll(".sc-2t5ssm-7")
+	// 		timeNodes.forEach((tNode) =>
+	// 		{
+	// 			var timeCode = tNode.innerText;
+	// 			this.markers.push({
+	// 				Marker: tagTitle,
+	// 				timeCode: this.timeToSeconds(timeCode)
+	// 			})
+	// 			// this.markers.push({[this.timeToSeconds(timeCode)]: tagTitle})
+	// 		});
+	// 	})
+	// }
 }
 
 (function ()
@@ -122,6 +121,7 @@ class realitykings extends VideoMetaData
 		MetaData.getVideoDetails();
 		// console.log(MetaData.people )
 		MetaData.getActionTags();
+		MetaData.getVideoFile();
 		// console.log(MetaData.people )
 
 		// MetaData.getVideoActors();
@@ -135,8 +135,8 @@ class realitykings extends VideoMetaData
 		// 	        }
 
 
-		MetaData.people['VideoLen'] = MetaData.Videolength;
-		MetaData.people['Markers'] = MetaData.markers;
+		// MetaData.people['VideoLen'] = MetaData.Videolength;
+		// MetaData.people['Markers'] = MetaData.markers;
 			console.log(MetaData.people )
 		MetaData.sendToServer();
 

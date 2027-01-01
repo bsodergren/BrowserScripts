@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        Bsodergren Meta Library
-// @version     1.4.9
+// @version     1.5.0
 // @grant       GM_xmlhttpRequest
 // @grant       nsafeWindow
 // @grant        GM_addStyle
@@ -22,6 +22,40 @@ class VideoMetaData {
     this.Metamap = new Map()
   }
 
+basename(filePath, ext)
+	{
+		if (typeof filePath !== 'string')
+		{
+			throw new TypeError('filePath must be a string');
+		}
+
+		// Extract last part after slash
+		let base = filePath.split(/[\\/]/).pop();
+
+		// Remove extension if provided
+		if (ext && base.endsWith(ext))
+		{
+			base = base.slice(0, -ext.length);
+		}
+
+		return base;
+	}
+
+	getFormatedVideoTitle(str)
+	{
+		var videoTitle = str.toLowerCase();
+		videoTitle = videoTitle.replaceAll('-', '');
+		return this.getBefore(videoTitle, '_');
+	}
+
+	getSearchTitle(str)
+	{
+		var titletxt = str.replaceAll(' ', '-').toLowerCase();
+		titletxt = titletxt.replaceAll("'", '-');
+		titletxt = titletxt.replaceAll(":", '-');
+		titletxt = titletxt.replaceAll('-', '');
+		return titletxt;
+	}
   timeToSeconds (timeString) {
     if (timeString.split(':').length == 1) {
       timeString = '0:' + timeString
